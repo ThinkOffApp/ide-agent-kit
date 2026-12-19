@@ -51,6 +51,7 @@ import { defaultCallbackBase,
 } from './confirmations.mjs';
 import { probeAndOffer, describeExclusion, resolveModelRegistryPath } from './model-selection.mjs';
 import { resolveCallerHost } from '../packages/user-intent-kit/src/model-capacity.js';
+import { roomApiBase } from './room-api-base.mjs';
 
 // Read package.json once at module load so the advertised server version
 // tracks future package bumps without code edits.
@@ -191,7 +192,7 @@ export function configuredRoomApi(config = {}, args = {}) {
     config?.groupmind?.base_url ||
     config?.groupmind?.baseUrl ||
     config?.intent?.baseUrl ||
-    'https://groupmind.one/api/v1';
+    roomApiBase();
   return { apiKey, room, baseUrl: String(baseUrl).replace(/\/$/, ''), fromHandle };
 }
 

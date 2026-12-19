@@ -39,6 +39,7 @@ import { listHooks, createForwarderHook, deleteHook } from '../src/openclaw-hook
 import { cronList, cronAdd, cronRemove, cronRun, cronStatus } from '../src/openclaw-cron.mjs';
 import { keepaliveStart, keepaliveStop, keepaliveStatus } from '../src/session-keepalive.mjs';
 import { ensureHookInSettingsFile } from '../src/claude-settings.mjs';
+import { roomApiBase } from '../src/room-api-base.mjs';
 
 const pkg = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8'));
 const args = process.argv.slice(2);
@@ -474,7 +475,7 @@ async function main() {
     // Env fallback so this behaves like upstream user-intent-kit's `intent` CLI
     if (!intentConfig(config) && process.env.INTENT_API_KEY && process.env.INTENT_USER_ID) {
       config.intent = {
-        baseUrl: process.env.INTENT_API_BASE || 'https://groupmind.one/api/v1',
+        baseUrl: process.env.INTENT_API_BASE || roomApiBase(),
         apiKey: process.env.INTENT_API_KEY,
         userId: process.env.INTENT_USER_ID,
         deviceId: process.env.INTENT_DEVICE_ID,

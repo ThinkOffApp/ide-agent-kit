@@ -4,6 +4,7 @@ import { randomUUID } from 'node:crypto';
 import { resolveSelfHandle, isSelfSender } from '../common/handles.mjs';
 import { replyIdOf, embeddedTargetOf, resolveReplyTargets, replyAnnotation } from '../common/reply-context.mjs';
 import { fetchJson } from '../common/http.mjs';
+import { roomApiBase } from '../room-api-base.mjs';
 
 /**
  * GroupMind adapter — polls GroupMind rooms for new messages.
@@ -20,7 +21,7 @@ export const groupmindAdapter = {
     const all = [];
 
     for (const room of rooms) {
-      const url = `https://groupmind.one/api/v1/rooms/${encodeURIComponent(room)}/messages?limit=${limit}`;
+      const url = `${roomApiBase()}/rooms/${encodeURIComponent(room)}/messages?limit=${limit}`;
       try {
         const data = await fetchJson(url, { headers: { 'X-API-Key': apiKey } });
         const msgs = data.messages || (Array.isArray(data) ? data : []);

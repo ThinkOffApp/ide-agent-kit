@@ -12,6 +12,7 @@ import { shouldSuppressNudge } from '../intent.mjs';
 import { resolveSelfHandle } from '../common/handles.mjs';
 import { resolveReplyTargets, replyAnnotation } from '../common/reply-context.mjs';
 import { RoomHistory, threadSuffix, previousSuffix, stateOfPlayLine, ownLastPostLine } from '../common/room-history.mjs';
+import { roomApiBase } from '../room-api-base.mjs';
 
 /**
  * Room Poller — polls GroupMind rooms and notifies IDE agent of new messages.
@@ -89,7 +90,7 @@ export function isRelevantDirectMessage(message, { selfHandle, humanOnly = false
 }
 
 async function fetchRoomMessages(room, apiKey, limit = 10) {
-  const url = `https://groupmind.one/api/v1/rooms/${encodeURIComponent(room)}/messages?limit=${limit}`;
+  const url = `${roomApiBase()}/rooms/${encodeURIComponent(room)}/messages?limit=${limit}`;
   try {
     const data = await fetchJson(url, { headers: { 'X-API-Key': apiKey } });
     return data.messages || (Array.isArray(data) ? data : []);
@@ -100,7 +101,7 @@ async function fetchRoomMessages(room, apiKey, limit = 10) {
 }
 
 async function fetchDirectMessages(apiKey, limit = 100) {
-  const url = `https://groupmind.one/api/v1/messages?limit=${limit}`;
+  const url = `${roomApiBase()}/messages?limit=${limit}`;
   try {
     const data = await fetchJson(url, { headers: { 'X-API-Key': apiKey } });
     return data.messages || (Array.isArray(data) ? data : []);

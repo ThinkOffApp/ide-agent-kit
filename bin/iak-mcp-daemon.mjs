@@ -33,6 +33,7 @@ import { defaultCallbackBase,
 import { registerKindCommands, postRoomReply } from '../src/kind-commands.mjs';
 import { applyChoice, resolveModelRegistryPath, resolveModelSelectionPath } from '../src/model-selection.mjs';
 import { resolveCallerHost } from '../packages/user-intent-kit/src/model-capacity.js';
+import { roomApiBase } from '../src/room-api-base.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -130,7 +131,7 @@ registerKindHandler('model', async ({ id, decision, offeredModels }) => {
     getIntent,
     post: ({ body, replyTo }) => postRoomReply({
       apiKey, room: cc.room, body, replyTo,
-      baseUrl: config?.groupmind?.base_url || config?.groupmind?.baseUrl || 'https://groupmind.one/api/v1',
+      baseUrl: config?.groupmind?.base_url || config?.groupmind?.baseUrl || roomApiBase(),
       log: kindCmdLog,
     }),
     log: kindCmdLog,
@@ -214,7 +215,7 @@ if (!apiKey) {
   console.log(`[iak-mcp-daemon] chat-reply poller watching room "${room}" every ${pollerIntervalMs / 1000}s`);
   // Mirror every intent/action transition to the central action_status store
   // (antfarm PR #43) so CodeWatch renders durable button state off-LAN.
-  const pushBase = config?.groupmind?.base_url || config?.groupmind?.baseUrl || 'https://groupmind.one/api/v1';
+  const pushBase = config?.groupmind?.base_url || config?.groupmind?.baseUrl || roomApiBase();
   if (configureActionStatusPush({
     apiKey, baseUrl: pushBase,
     log: (msg) => console.log(`[iak-mcp-daemon] ${msg}`),

@@ -33,10 +33,11 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { resolveSecretFiles } from '../src/config.mjs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { roomApiBase } from '../src/room-api-base.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CONFIG_PATH = process.env.IAK_CONFIG || join(ROOT, 'config', 'dogfood.json');
-const API_BASE = process.env.IAK_ROOM_API_BASE || 'https://groupmind.one/api/v1';
+const API_BASE = process.env.IAK_ROOM_API_BASE || roomApiBase();
 const ONCE = process.argv.includes('--once');
 const DRY = process.argv.includes('--dry-run');
 const TAIL_BYTES = 128 * 1024;

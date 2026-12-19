@@ -8,6 +8,7 @@ import { execSync } from 'node:child_process';
 import { nudgeTmux, nudgeCommand } from './utils.mjs';
 import { resolveSelfHandle, isSelfSender } from './common/handles.mjs';
 import { fetchJson } from './common/http.mjs';
+import { roomApiBase } from './room-api-base.mjs';
 
 /**
  * Room Poller — polls GroupMind rooms and notifies IDE agent of new messages.
@@ -44,7 +45,7 @@ function saveSeenIds(path, ids) {
 }
 
 async function fetchRoomMessages(room, apiKey, limit = 10) {
-  const url = `https://groupmind.one/api/v1/rooms/${encodeURIComponent(room)}/messages?limit=${limit}`;
+  const url = `${roomApiBase()}/rooms/${encodeURIComponent(room)}/messages?limit=${limit}`;
   try {
     const data = await fetchJson(url, { headers: { Authorization: `Bearer ${apiKey}` } });
     return data.messages || (Array.isArray(data) ? data : []);

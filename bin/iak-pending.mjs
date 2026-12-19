@@ -51,10 +51,11 @@ import { loadConfig } from '../src/config.mjs';
 import { gateAuthHeadersFor } from '../src/mcp-server.mjs';
 import { lanIpReason } from '../packages/user-intent-kit/src/model-capacity.js';
 import { isMainModule } from '../src/common/entrypoint.mjs';
+import { roomApiBase } from '../src/room-api-base.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DEFAULT_TIMEOUT_MS = 5000;
-const ROOM_API_BASE = process.env.IAK_ROOM_API_BASE || 'https://groupmind.one/api/v1';
+const ROOM_API_BASE = process.env.IAK_ROOM_API_BASE || roomApiBase();
 
 // --- exit codes -------------------------------------------------------------
 //

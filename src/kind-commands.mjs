@@ -33,6 +33,7 @@
 //    and the reply says it was killed, never "exit null".
 
 import { spawn } from 'node:child_process';
+import { roomApiBase } from './room-api-base.mjs';
 
 export const DEFAULT_KIND_COMMAND_TIMEOUT_SEC = 1800;
 export const TAIL_LINES = 10;
@@ -136,7 +137,7 @@ export function formatKindReply({ kind, decision, result, timeoutMs }) {
 /** Post `body` to the room, threaded under the card when its message id is
  *  known. Returns true on a 2xx; never throws (a failed reply is logged, the
  *  command already ran). */
-export async function postRoomReply({ apiKey, room, body, replyTo, baseUrl = 'https://groupmind.one/api/v1', fetchImpl = fetch, log = () => {} }) {
+export async function postRoomReply({ apiKey, room, body, replyTo, baseUrl = roomApiBase(), fetchImpl = fetch, log = () => {} }) {
   if (!apiKey || !room) { log(`kind command reply not posted (no room api key/room):\n${body}`); return false; }
   try {
     const res = await fetchImpl(`${baseUrl.replace(/\/+$/, '')}/messages`, {

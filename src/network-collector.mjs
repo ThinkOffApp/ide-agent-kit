@@ -3,6 +3,7 @@ import { networkInterfaces, platform } from 'node:os';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { isIP } from 'node:net';
+import { roomApiBase } from './room-api-base.mjs';
 const run = (bin,args) => {try{return execFileSync(bin,args,{encoding:'utf8',timeout:3000,stdio:['ignore','pipe','ignore']});}catch{return '';}};
 const speed = name => {try{const n=Number(readFileSync(`/sys/class/net/${name}/speed`,'utf8'));return n>0?n:null;}catch{return null;}};
 export function collectNetwork({peers=[], interfaces=networkInterfaces(), os=platform(), command=run, readSpeed=speed, measuredAt=new Date().toISOString()}={}) {
@@ -44,7 +45,7 @@ export async function publishNetwork(c, collected, {fetchImpl=fetch}={}) {
   const host=target.hostname;
   const tailnet=isIP(host)===4 && host.startsWith('100.') && +host.split('.')[1]>=64 && +host.split('.')[1]<=127;
   const local=['localhost','127.0.0.1','[::1]'].includes(host);
-  if (!['http:','https:'].includes(target.protocol) || target.username || target.password || target.search || target.hash || (!tailnet&&!local&&c.baseUrl!=='https://groupmind.one/api/v1')) throw Error('Unsupported publish destination');
+  if (!['http:','https:'].includes(target.protocol) || target.username || target.password || target.search || target.hash || (!tailnet&&!local&&c.baseUrl!=='https://groupmind.one/api/v1'&&c.baseUrl!==roomApiBase())) throw Error('Unsupported publish destination');
   if (!target.pathname.endsWith('/api/v1')) throw Error('API base path must end in /api/v1');
   for(const k of ['userId','deviceId'])if(!/^[a-zA-Z0-9_-]+$/.test(c[k]||''))throw Error('Invalid intent identifier');
   const key=(await import('node:fs/promises')).readFile;

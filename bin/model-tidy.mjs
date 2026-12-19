@@ -38,6 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { homedir } from 'node:os';
 import { planRun, applyRun, recoverInterruptedMoves, writeRunLog } from '../src/model-tidy.mjs';
+import { roomApiBase } from '../src/room-api-base.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = join(__dirname, '..');
@@ -119,7 +120,7 @@ function reportToRoom(summaryLine, args) {
   }
   const payload = JSON.stringify({ room, body: summaryLine });
   try {
-    execFileSync('curl', ['-sS', '-X', 'POST', 'https://groupmind.one/api/v1/messages',
+    execFileSync('curl', ['-sS', '-X', 'POST', roomApiBase() + '/messages',
       '-H', `X-API-Key: ${apiKey}`, '-H', 'Content-Type: application/json', '-d', payload],
       { timeout: 15000 });
     return true;

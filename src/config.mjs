@@ -156,6 +156,9 @@ export function loadConfig(configPath) {
   const p = resolve(configPath || 'ide-agent-kit.json');
   if (!existsSync(p)) return { ...DEFAULT_CONFIG };
   const raw = JSON.parse(readFileSync(p, 'utf8'));
+  // The room server's address for every caller (see room-api-base.mjs); the environment still wins when set.
+  const roomBase = raw.groupmind?.base_url || raw.groupmind?.baseUrl;
+  if (roomBase && !process.env.IAK_ROOM_API_BASE) process.env.IAK_ROOM_API_BASE = roomBase;
   return resolveSecretFiles({
     listen: { ...DEFAULT_CONFIG.listen, ...raw.listen },
     queue: { ...DEFAULT_CONFIG.queue, ...raw.queue },

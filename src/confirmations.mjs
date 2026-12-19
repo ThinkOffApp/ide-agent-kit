@@ -23,6 +23,7 @@ import { randomUUID, createHmac, timingSafeEqual } from 'node:crypto';
 import { appendFileSync, existsSync, readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { deliverToSession, listSessionAgents, HOP_HEADER } from './session-send.mjs';
+import { roomApiBase } from './room-api-base.mjs';
 
 // --- registry ---------------------------------------------------------------
 
@@ -168,7 +169,7 @@ let _actionStatusPush = null;
 // that would move a row backwards.
 const ACTION_STATUS_MAP = { merged: 'completed', running: 'processing' };
 
-export function configureActionStatusPush({ apiKey, baseUrl = 'https://groupmind.one/api/v1', log = () => {} }) {
+export function configureActionStatusPush({ apiKey, baseUrl = roomApiBase(), log = () => {} }) {
   if (!apiKey) return false;
   const url = String(baseUrl).replace(/\/$/, '') + '/actions';
   _actionStatusPush = (intentId, status, fields = {}) => {
@@ -1944,7 +1945,7 @@ export function makeGroupmindAnnouncer({ apiKey, room, callbackBase, apiKeys }) 
     const req = await import('node:https');
     return new Promise((resolve, reject) => {
       const r = req.request(
-        'https://groupmind.one/api/v1/messages',
+        roomApiBase() + '/messages',
         { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-API-Key': effectiveKey } },
         (res) => {
           // This used to drain the body and resolve REGARDLESS of the status
@@ -2165,7 +2166,7 @@ export function startChatReplyPoller({ apiKey, room, intervalMs = 5000, log, own
   // span, which one backtick would break out of.
   const reply = async (body) => {
     try {
-      await fetch('https://groupmind.one/api/v1/messages', {
+      await fetch(roomApiBase() + '/messages', {
         method: 'POST',
         headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({ room, body }),
@@ -2179,7 +2180,7 @@ export function startChatReplyPoller({ apiKey, room, intervalMs = 5000, log, own
   };
   const poll = async () => {
     try {
-      const url = `https://groupmind.one/api/v1/rooms/${encodeURIComponent(room)}/messages?limit=30`;
+      const url = `${roomApiBase()}/rooms/${encodeURIComponent(room)}/messages?limit=30`;
       const res = await fetch(url, { headers: { 'X-API-Key': apiKey } });
       if (!res.ok) return;
       const body = await res.json();

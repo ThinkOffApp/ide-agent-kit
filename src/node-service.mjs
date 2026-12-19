@@ -5,6 +5,7 @@ import { timingSafeEqual, randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import http from 'node:http';
+import { roomApiBase } from './room-api-base.mjs';
 const execute = promisify(execFile);
 
 export function validateNode(c) {
@@ -68,7 +69,7 @@ export function createNode(c, { fetchImpl = fetch, adapter = runAdapter, save = 
       stage = 'read';
       const key = (await readFile(c.keyFile, 'utf8')).trim();
       for (const room of c.rooms) {
-        const r = await fetchImpl(`https://groupmind.one/api/v1/rooms/${room}/messages?limit=100`, { headers: { Authorization: `Bearer ${key}`, 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(15000) });
+        const r = await fetchImpl(`${roomApiBase()}/rooms/${room}/messages?limit=100`, { headers: { Authorization: `Bearer ${key}`, 'Cache-Control': 'no-cache' }, signal: AbortSignal.timeout(15000) });
         if (!r.ok) throw Error(`Room read HTTP ${r.status}`);
         const { messages } = await r.json();
         if (!Array.isArray(messages) || messages.some(m => !m.id || typeof m.body !== 'string')) throw Error('Invalid room response');
@@ -128,7 +129,7 @@ export function createNode(c, { fetchImpl = fetch, adapter = runAdapter, save = 
     const current = JSON.stringify({status:health().status,deadLetters:state.deadLetters.length,skipped:state.skippedWindow || null});
     if (state.announcedStatus === current) return;
     const key = (await readFile(c.keyFile, 'utf8')).trim();
-    const response = await fetchImpl('https://groupmind.one/api/v1/messages', {
+    const response = await fetchImpl(roomApiBase() + '/messages', {
       method: 'POST', headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
       body: JSON.stringify({ room: c.healthRoom, body: `IAK node ${c.id}: ${health().status}. Pending: ${state.pending.length}; dead letters: ${state.deadLetters.length}; skipped window: ${JSON.stringify(state.skippedWindow || null)}.`, client_message_id: `iak-node-${c.id}-${state.transition || 0}` }),
       signal: AbortSignal.timeout(15000)

@@ -9,6 +9,7 @@ import { canSend, markSent } from './rate-limiter.mjs';
 import { shouldSuppressNudge } from './intent.mjs';
 import { resolveSelfHandle, isSelfSender } from './common/handles.mjs';
 import { nudgeTmux, execSafeSession } from './common/notify.mjs';
+import { roomApiBase } from './room-api-base.mjs';
 
 // Ack-only messages are low-value and cause loops. Filter them out from automation posts.
 const ACK_ONLY_PATTERNS = [
@@ -128,11 +129,11 @@ function saveSeenIds(path, ids) {
 export // The base is injectable ONLY so the startup/replay path can be exercised
 // against a stub room server. @codexmb: "handle tests alone do not exercise
 // poller startup/replay" -- and they cannot, if the host is hardcoded.
-let API_BASE = 'https://groupmind.one/api/v1';
-export function __setApiBaseForTest(base) { API_BASE = base || 'https://groupmind.one/api/v1'; }
+let API_BASE = null;   // null: roomApiBase() at call time
+export function __setApiBaseForTest(base) { API_BASE = base || null; }
 
 export async function fetchRoomMessages(room, apiKey, limit = 20) {
-  const url = `${API_BASE}/rooms/${encodeURIComponent(room)}/messages?limit=${limit}`;
+  const url = `${API_BASE || roomApiBase()}/rooms/${encodeURIComponent(room)}/messages?limit=${limit}`;
   try {
     const res = await fetch(url, {
       headers: { 'X-API-Key': apiKey },
@@ -164,7 +165,7 @@ async function postMessage(room, body, apiKey, config) {
     // that never reached the room (@codexmb). The status is checked now, and the
     // key no longer travels through a command line where ps can read it.
     try {
-      const res = await fetch(`${API_BASE}/messages`, {
+      const res = await fetch(`${API_BASE || roomApiBase()}/messages`, {
         method: 'POST',
         headers: { 'X-API-Key': apiKey, 'Content-Type': 'application/json' },
         body: JSON.stringify({ room, body }),
